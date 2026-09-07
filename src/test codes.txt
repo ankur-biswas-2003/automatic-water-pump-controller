@@ -1,0 +1,176 @@
+/*
+//====================================================================================
+//debounce test code
+//====================================================================================
+#include <Arduino.h>
+#include "config.h"
+#include "Input/debounce.h"
+
+//variables
+button startButton= {};
+
+void setup() {
+
+  Serial.begin(9600);
+  Serial.println("Arduino Setup Started");
+
+  buttonBegin(startButton, startButtonPin);
+
+  Serial.println("Setup Complete");
+}
+
+void loop() {
+
+  buttonUpdate(startButton); 
+  if(buttonWasPressed(startButton))Serial.println("Button Pressed");
+  if(buttonWasReleased(startButton)) Serial.println("Button released");
+  if(buttonLongPressed(startButton)) Serial.println("Long press detected");
+  
+}
+*/
+
+
+
+//====================================================================================
+//all buttons working or not test code
+//====================================================================================
+/*
+#include <Arduino.h>
+#include "Input/buttons.h"
+
+//variables
+button startButton= {};
+
+void setup() {
+
+  Serial.begin(9600);
+  Serial.println("Arduino Setup Started");
+  buttonsBegin();
+  Serial.println("Setup Complete");
+}
+
+void loop() {
+
+  buttonsUpdate();
+
+  if(wasStartButtonPressed()) Serial.println("start button pressed");
+  if(wasPauseButtonPressed()) Serial.println("pause button pressed");
+  if(wasPauseButtonLongPressed()) Serial.println("pause button long pressed");
+  if(wasModeButtonPressed()) Serial.println("mode button pressed");
+  if(wasTimerUpButtonPressed()) Serial.println("timer up pressed");
+  if(wasTimerDownButtonPressed()) Serial.println("timer down pressed");
+  
+}
+*/
+
+
+
+//====================================================================================
+//relay function test code
+//====================================================================================
+/*
+#include <Arduino.h>
+#include "config.h"
+#include "Input/debounce.h"
+#include "Input/buttons.h"
+#include "Output/relayOutput.h"
+
+//variables
+button startButton= {};
+
+void setup() {
+
+  Serial.begin(9600);
+
+  Serial.println("Arduino Setup Started");
+  buttonsBegin();
+  initializeRelayOutput();
+
+  Serial.println("Setup Complete");
+}
+
+void loop() {
+
+  buttonsUpdate();
+
+  if(wasStartButtonPressed()) {
+    Serial.println("relay on");
+    relayOutputSet(relayOnLevel);
+  }
+  if(wasPauseButtonPressed()) {
+    Serial.println("relay off");
+    relayOutputSet(relayOffLevel);
+  }
+}
+*/
+
+
+//====================================================================================
+//LCD display test code
+//====================================================================================
+/*
+#include <Arduino.h>
+#include "config.h"
+#include "Input/debounce.h"
+#include "Input/buttons.h"
+#include "Output/relayOutput.h"
+#include "Processing/stateMachine.h"
+#include "Output/indicators.h"
+#include"Output/lcdDisplay.h"
+
+
+void setup()
+{
+    Serial.begin(9600);                   // Start Serial Monitor.
+
+    Serial.println("1: Arduino started");
+
+    buttonsBegin();                       // Initialize buttons.
+    Serial.println("2: Buttons done");
+
+    initializeRelayOutput();              // Initialize relay.
+    Serial.println("3: Relay done");
+
+    indicatorsBegin();                    // Initialize LEDs.
+    Serial.println("4: Indicators done");
+
+    lcdDisplayBegin();                    // Initialize LCD.
+    Serial.println("5: LCD done");
+
+    stateMachineBegin();                  // Initialize state machine.
+    Serial.println("6: State machine done");
+}
+
+void loop() {
+    buttonsUpdate();
+    // Read debounced buttons.
+
+    stateMachineUpdate();
+    // Update controller state.
+
+    const bool pumpShouldRun = shouldPumpRun();
+    // Read current pump decision.
+
+    relayOutputSet(pumpShouldRun);
+    // Control relay.
+
+    setPumpLed(pumpShouldRun);
+    // Control pump-status LED.
+
+    displayData DisplayData = {};
+    // Collect information for LCD.
+
+    DisplayData.currentMode = mode_auto;
+    DisplayData.pumpIsRunning = pumpShouldRun;
+    DisplayData.tankIsFull = false;
+    DisplayData.reservoirIsfull = true;
+    DisplayData.pumpRuntimeSeconds = 0;
+    DisplayData.currentState = stateMachineGetState();
+    DisplayData.activeFault = fault_none;
+
+    lcdDisplayUpdate(DisplayData);
+    // Rotate pages and show current information.
+}
+
+
+*/
