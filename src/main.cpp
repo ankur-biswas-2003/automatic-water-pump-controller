@@ -58,12 +58,11 @@ void loop() {
     sensorsUpdate();                                    //Read and debounce both float sensors.
     lcdbacklightTimeout();                              //turns of the screen if no interaction for 30s
 
-    //Make one short beep for any normal button press.
+    //Make one short beep for any valid normal button press.
     if (wasStartButtonPressed() ||
         wasPauseButtonPressed() ||
         wasModeButtonPressed() ||
-        wasTimerUpButtonPressed() ||
-        wasTimerDownButtonPressed()) {
+        (getMode() == mode_timer && (wasTimerUpButtonPressed() || wasTimerDownButtonPressed()))) {
         buzzerPlayButtonPress();                        //Request a short button-feedback beep.
     }
 

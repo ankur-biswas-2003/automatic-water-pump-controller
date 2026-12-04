@@ -75,6 +75,15 @@ void stateMachineUpdate() {
                     autoEnabled = true;                                         //if auto was disabled (by any chance), pause enables it
                 }
             }
+            else if (wasStartButtonPressed()) {                                 //start/stop button pressed in auto mode
+                if (autoEnabled == true) {                                      //if auto is enabled, stop back to idle
+                    autoEnabled = false;
+                    currentState = state_idle;
+                }
+                else {                                                          //if idle or paused, enable auto mode
+                    autoEnabled = true;
+                }
+            }
 
             if (autoEnabled == false) {                                         //if auto disabled
                 if (currentState != state_paused) {                             //and machine not in pause state (after boot or unusual start)
