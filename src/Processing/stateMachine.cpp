@@ -42,6 +42,7 @@ void stateMachineUpdate() {
             faultsAcknowledge();
             if (faultIsActive() == false) {                                     //if fault removed after acknowledge
                 currentState = state_idle;                                      //jump to idle state
+                autoEnabled = false;                                            //require fresh enable after fault recovery
             }
         }
         return;
@@ -49,6 +50,7 @@ void stateMachineUpdate() {
 
     if (faultIsActive()) {                                                      //if any fault is active, it gets handled outside the state machine
         timerStop();                                                            //cancel timer
+        autoEnabled = false;                                                    //disable auto mode when entering fault
         currentState = state_fault;                                             //change the state to fault state
         return;
     }

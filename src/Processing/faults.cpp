@@ -36,7 +36,9 @@ bool faultIsActive() {
 //clear the fault only when the physical cause is gone
 void faultsAcknowledge() {
     if (activeFault == fault_reservoirEmpty) {
-        activeFault = fault_none;
+        if (!reservoirIsEmpty()) {                          //only clear once reservoir is no longer empty
+            activeFault = fault_none;
+        }
     }
     else if (activeFault == fault_pumpTimeout) {
         activeFault = fault_none;
