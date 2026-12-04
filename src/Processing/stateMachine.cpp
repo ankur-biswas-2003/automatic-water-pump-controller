@@ -9,6 +9,12 @@ static stateName currentState = state_idle;                                     
 static bool autoEnabled = false;                                                //detects whether current mode is auto or not
 static modeName previousMode = mode_auto;                                       //initializes the previous mode to auto mode
 
+static void enterFaultState() {
+    timerStop();                                                                //cancel timer
+    autoEnabled = false;                                                        //disable auto mode when entering fault
+    currentState = state_fault;                                                 //change the state to fault state
+}
+
 //initializes the state machine call inside the setup
 void stateMachineBegin() {
     currentState = state_idle;                                                  //initialized the default state to idle state
@@ -49,9 +55,7 @@ void stateMachineUpdate() {
     }
 
     if (faultIsActive()) {                                                      //if any fault is active, it gets handled outside the state machine
-        timerStop();                                                            //cancel timer
-        autoEnabled = false;                                                    //disable auto mode when entering fault
-        currentState = state_fault;                                             //change the state to fault state
+        enterFaultState();
         return;
     }
 
@@ -147,12 +151,19 @@ void stateMachineUpdate() {
     }
 }
 
+//latches fault state immediately if a fault became active after stateMachineUpdate()
+void stateMachineSyncFault() {
+    if (faultIsActive()) {
+        enterFaultState();
+    }
+}
+
 //returns the state machine name
 stateName stateMachineGetState() {
     return currentState;
 }
 
-//return true only when current state is set to running
+//return true only when current state is running and no fault is active
 bool shouldPumpRun() {
-    return (currentState == state_running);
+    return (currentState == state_running) && !faultIsActive();
 }

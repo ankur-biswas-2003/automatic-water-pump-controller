@@ -71,6 +71,7 @@ void loop() {
     timerUpdate();                                      //Update Timer-mode countdown.
     stateMachineUpdate();                               //Decide IDLE/RUNNING/PAUSED/STANDBY/FAULT.
     faultsUpdate();                                     //Check reservoir-empty and timeout safety faults.
+    stateMachineSyncFault();                            //Latch FAULT immediately before driving outputs.
 
     //Play the Timer-finished pattern only once, not continuously.
     static bool timerWasFinishedPreviously = false;     //Remembers timer status from previous loop.
