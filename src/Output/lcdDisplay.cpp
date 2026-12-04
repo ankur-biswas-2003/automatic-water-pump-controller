@@ -2,6 +2,7 @@
 #include "config.h"
 #include <LiquidCrystal_I2C.h>
 #include "Input/buttons.h"
+#include "Processing/faults.h"
 #include "Processing/modeControl.h"
 #include "Processing/timers.h"
 
@@ -19,6 +20,21 @@ static unsigned long lastPageChangeTime = 0;                                //sa
 static displayData lastShownData = {};                                      //save the last drawn data
 static bool hasShownData = false;
 static unsigned long lcdBacklightOnTime = 0;
+static bool backlightIsOn = false;
+
+static void setBacklight(bool shouldBeOn) {                                 //update backlight only when state changes to avoid flooding I2C
+    if (shouldBeOn == backlightIsOn) {
+        return;
+    }
+
+    backlightIsOn = shouldBeOn;
+    if (shouldBeOn) {
+        lcd.backlight();
+    }
+    else {
+        lcd.noBacklight();
+    }
+}
 
 static const char* getModeText(modeName mode) {                             //returns the mode name text
     switch (mode) {
@@ -183,6 +199,8 @@ static void drawCurrentPage(const displayData& data) {                      //se
 void lcdDisplayBegin() {                                                    //initializes the displey
     lcd.init();
     lcd.backlight();
+    backlightIsOn = true;
+    lcdBacklightOnTime = millis();
     clearRow(0);
     clearRow(1);
     lcd.setCursor(0, 0);
@@ -198,6 +216,8 @@ void lcdDisplayUpdate(const displayData& data) {                            //up
     bool pageChanged = false;
 
     if (data.activeFault != fault_none) {                                   //if there is some fault (i.e. not fault_none)
+        lcdBacklightOnTime = millis();                                      //keep backlight on while fault is active
+        setBacklight(true);
         if (currentPage != page_fault) {                                    //and is the page is not set to fault page
             currentPage = page_fault;                                       //make the current page to fault page
             pageChanged = true;                                             //update the page changed tracker
@@ -265,15 +285,17 @@ void lcdDisplayUpdate(const displayData& data) {                            //up
 
 //turns of display backlight, if no interaction for 30sec
 void lcdbacklightTimeout() {
+    const unsigned long now = millis();
+
     if (wasStartButtonPressed() || wasPauseButtonPressed() || wasPauseButtonLongPressed() ||
-        wasModeButtonPressed() || wasTimerDownButtonPressed() || wasTimerUpButtonPressed()) {
-        lcdBacklightOnTime = millis();
+        wasModeButtonPressed() || wasTimerDownButtonPressed() || wasTimerUpButtonPressed() ||
+        faultIsActive()) {
+        lcdBacklightOnTime = now;
+        setBacklight(true);
+        return;
     }
 
-    if (millis() - lcdBacklightOnTime >= lcdBacklightTimeoutMs) {
-        lcd.noBacklight();
-    }
-    else {
-        lcd.backlight();
+    if (backlightIsOn && (now - lcdBacklightOnTime >= lcdBacklightTimeoutMs)) {
+        setBacklight(false);
     }
 }
