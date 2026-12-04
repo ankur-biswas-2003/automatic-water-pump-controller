@@ -1,7 +1,7 @@
 #pragma once
 #include "system_types.h"
 
-typedef struct{
+typedef struct {
     modeName currentMode;
     bool pumpIsRunning;
     bool tankIsFull;
@@ -11,7 +11,7 @@ typedef struct{
     faultStateName activeFault;
     unsigned long timerRemainingSeconds;
     unsigned long timerSetSeconds;
-}displayData;
+} displayData;
 
 //call at startup once to initialize the display
 void lcdDisplayBegin();

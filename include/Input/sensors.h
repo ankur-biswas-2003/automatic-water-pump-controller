@@ -1,12 +1,12 @@
 #pragma once
 #include <Arduino.h>
 
-typedef struct{
+typedef struct {
     int pin;
     bool rawLevel;
     bool isLevel;
     unsigned long lastRawChangeTime;
-}floatSensor;
+} floatSensor;
 
 //call once in startup to initialize
 void sensorBegin();

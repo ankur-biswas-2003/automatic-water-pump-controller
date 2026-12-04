@@ -5,16 +5,15 @@
 #include "Output/relayOutput.h"
 #include "Processing/stateMachine.h"
 #include "Output/indicators.h"
-#include"Output/lcdDisplay.h"
+#include "Output/lcdDisplay.h"
 #include "Processing/modeControl.h"
-#include "Input/sensors.h"                            
-#include "Processing/faults.h"                        
-#include "Processing/timers.h"                        
-#include "Output/buzzer.h"   
-#include "Processing/runTimeMonitor.h"               
+#include "Input/sensors.h"
+#include "Processing/faults.h"
+#include "Processing/timers.h"
+#include "Output/buzzer.h"
+#include "Processing/runTimeMonitor.h"
 
-void setup()
-{
+void setup() {
     Serial.begin(9600);                                 //Start Serial Monitor.
     Serial.println("1: Arduino started");
 
@@ -42,8 +41,8 @@ void setup()
     timersBegin();                                      //Initialize Timer-mode countdown.
     Serial.println("9: Timers done");
 
-    runTimeMonitorBegin();                                //Initialize pump runtime monitor.
-    Serial.println("10: Runtime monitor done"); 
+    runTimeMonitorBegin();                              //Initialize pump runtime monitor.
+    Serial.println("10: Runtime monitor done");
 
     faultsBegin();                                      //Initialize safety-fault module.
     Serial.println("11: Faults done");
@@ -54,8 +53,7 @@ void setup()
     Serial.println("Setup complete");
 }
 
-void loop()
-{
+void loop() {
     buttonsUpdate();                                    //Read and debounce every button.
     sensorsUpdate();                                    //Read and debounce both float sensors.
     lcdbacklightTimeout();                              //turns of the screen if no interaction for 30s
@@ -100,18 +98,17 @@ void loop()
     buzzerSetFaultActive(faultIsActive());              //Enable/disable repeating fault alarm.
     buzzerUpdate();                                     //Keep buzzer patterns running without delay().
 
-    displayData DisplayData = {};                       //Create LCD information package.
+    displayData DisplayData = {};                                   //Create LCD information package.
 
-    DisplayData.currentMode = getMode();                //AUTO, BYPASS, or TIMER.
-    DisplayData.pumpIsRunning = pumpShouldRun;          //Actual pump command.
-    DisplayData.tankIsFull = tankIsFull();              //Final tank sensor reading.
-    DisplayData.reservoirIsfull = !reservoirIsEmpty();  //Reservoir is full when it is not empty.
-    DisplayData.pumpRuntimeSeconds = getRuntimeMonitorSeconds(); //Actual runtime in seconds.
+    DisplayData.currentMode = getMode();                            //AUTO, BYPASS, or TIMER.
+    DisplayData.pumpIsRunning = pumpShouldRun;                      //Actual pump command.
+    DisplayData.tankIsFull = tankIsFull();                          //Final tank sensor reading.
+    DisplayData.reservoirIsfull = !reservoirIsEmpty();              //Reservoir is full when it is not empty.
+    DisplayData.pumpRuntimeSeconds = getRuntimeMonitorSeconds();    //Actual runtime in seconds.
     DisplayData.timerRemainingSeconds = timerGetRemainingSeconds(); //Countdown value.
-    DisplayData.timerSetSeconds = getTimerSeconds();    //Value selected using Up/Down.
-    DisplayData.currentState = stateMachineGetState();  //Controller state.
-    DisplayData.activeFault = faultsGetActive();        //Current fault code for LCD.
+    DisplayData.timerSetSeconds = getTimerSeconds();                //Value selected using Up/Down.
+    DisplayData.currentState = stateMachineGetState();              //Controller state.
+    DisplayData.activeFault = faultsGetActive();                    //Current fault code for LCD.
 
-    lcdDisplayUpdate(DisplayData);                      //Draw or rotate LCD pages.
+    lcdDisplayUpdate(DisplayData);                                  //Draw or rotate LCD pages.
 }
-

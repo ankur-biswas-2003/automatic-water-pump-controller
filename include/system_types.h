@@ -4,7 +4,7 @@
 #include <Arduino.h>
 
 //fault states
-typedef enum{
+typedef enum {
     fault_none,
     fault_reservoirEmpty,
     fault_tankfull,
@@ -14,29 +14,28 @@ typedef enum{
 } faultStateName;
 
 //pump states
-typedef enum{
+typedef enum {
     state_idle,                         //auto disabled, manual operation stopped
     state_running,                      //pump running
     state_paused,                       //user paused system + pump off
     state_fault,                        //fault detected + pump stopped
     state_standby                       //auto enables but tank is full
-}stateName;
+} stateName;
 
 //button states
-typedef struct 
-{
-    uint8_t pin;    
+typedef struct {
+    uint8_t pin;
     bool rawPressed;                    //raw input value
     bool isPressed;                     //after debounce
     bool wasPressed;                    //after debounce
     unsigned long lastRawChangeTime;
     unsigned long pressedStartTime;
     bool longPressReported;
-}button;
+} button;
 
 //mode names
-typedef enum{
+typedef enum {
     mode_auto,
     mode_bypass,
     mode_timer
-}modeName;
+} modeName;

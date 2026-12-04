@@ -20,4 +20,3 @@ void setTankFullLed(bool isOn);
 
 //controlls tank empty led
 void setTankEmptyLed(bool isOn);
-
