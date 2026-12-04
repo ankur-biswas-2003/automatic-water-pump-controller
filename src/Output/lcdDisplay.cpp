@@ -21,6 +21,9 @@ static displayData lastShownData = {};                                      //sa
 static bool hasShownData = false;
 static unsigned long lcdBacklightOnTime = 0;
 static bool backlightIsOn = false;
+static bool timerSetDisplayActive = false;
+static unsigned long timerSetDisplayStartTime = 0;
+static bool lastShownTimerSet = false;
 
 static void setBacklight(bool shouldBeOn) {                                 //update backlight only when state changes to avoid flooding I2C
     if (shouldBeOn == backlightIsOn) {
@@ -105,19 +108,52 @@ static void drawTankReservoirPage(const displayData& data) {                //pa
     else lcd.print("EMPTY");
 }
 
+static bool shouldShowTimerSet(const displayData& data) {
+    if (data.currentMode != mode_timer) {
+        return false;
+    }
+
+    return (data.timerRemainingSeconds == 0) || timerSetDisplayActive;
+}
+
+static void updateTimerSetDisplayState(const displayData& data) {
+    if (data.currentMode != mode_timer ||
+        wasStartButtonPressed() ||
+        wasPauseButtonPressed() ||
+        wasModeButtonPressed()) {
+        timerSetDisplayActive = false;
+        return;
+    }
+
+    const bool timerSetAdjusted =
+        wasTimerUpButtonPressed() ||
+        wasTimerDownButtonPressed() ||
+        (hasShownData && lastShownData.currentMode == mode_timer && data.timerSetSeconds != lastShownData.timerSetSeconds);
+
+    if (timerSetAdjusted) {
+        timerSetDisplayActive = true;
+        timerSetDisplayStartTime = millis();
+        return;
+    }
+
+    if (timerSetDisplayActive && (millis() - timerSetDisplayStartTime >= lcdSettingHoldTime)) {
+        timerSetDisplayActive = false;
+    }
+}
+
 static void drawRuntimePage(const displayData& data) {                      //page 3: runtime and current state name
     clearRow(0);
     lcd.setCursor(0, 0);
 
     if (data.currentMode == mode_timer) {
-        if (data.timerRemainingSeconds > 0) {                               //countdown active
+        if (!shouldShowTimerSet(data)) {                                    //countdown active and not adjusting setpoint
             lcd.print("Left  :");                                           //show remaining time
             printTwoDigits(data.timerRemainingSeconds / 60UL);
             lcd.print(":");
             printTwoDigits(data.timerRemainingSeconds % 60UL);
         }
         else {
-            lcd.print("Set   :");                                           //no active countdown, show selected timer value
+            lcd.print("Set   :");                                           //show selected timer value
             printTwoDigits(data.timerSetSeconds / 60UL);
             lcd.print(":");
             printTwoDigits(data.timerSetSeconds % 60UL);
@@ -163,7 +199,9 @@ static bool pageDataChanged(const displayData& data) {                      //up
             return (data.reservoirIsfull != lastShownData.reservoirIsfull ||
                     data.tankIsFull != lastShownData.tankIsFull);
         case page_runtime_state:
-            return (data.pumpRuntimeSeconds != lastShownData.pumpRuntimeSeconds ||
+            return (data.currentMode != lastShownData.currentMode ||
+                    shouldShowTimerSet(data) != lastShownTimerSet ||
+                    data.pumpRuntimeSeconds != lastShownData.pumpRuntimeSeconds ||
                     data.timerRemainingSeconds != lastShownData.timerRemainingSeconds ||
                     data.timerSetSeconds != lastShownData.timerSetSeconds ||
                     data.currentState != lastShownData.currentState);
@@ -193,6 +231,7 @@ static void drawCurrentPage(const displayData& data) {                      //se
     }
 
     lastShownData = data;
+    lastShownTimerSet = shouldShowTimerSet(data);
     hasShownData = true;
 }
 
@@ -210,10 +249,14 @@ void lcdDisplayBegin() {                                                    //in
     currentPage = page_mode_pump;
     lastPageChangeTime = millis();
     hasShownData = false;
+    timerSetDisplayActive = false;
+    timerSetDisplayStartTime = 0;
+    lastShownTimerSet = false;
 }
 
 void lcdDisplayUpdate(const displayData& data) {                            //updated display data every loop/ when required
     bool pageChanged = false;
+    updateTimerSetDisplayState(data);
 
     if (data.activeFault != fault_none) {                                   //if there is some fault (i.e. not fault_none)
         lcdBacklightOnTime = millis();                                      //keep backlight on while fault is active
