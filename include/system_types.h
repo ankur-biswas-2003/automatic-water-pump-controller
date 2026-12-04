@@ -31,6 +31,7 @@ typedef struct {
     unsigned long lastRawChangeTime;
     unsigned long pressedStartTime;
     bool longPressReported;
+    bool longPressTriggered;
 } button;
 
 //mode names

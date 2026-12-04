@@ -1,8 +1,8 @@
 #include "Input/sensors.h"
 #include "config.h"
 
-floatSensor reservoirSensor = {};
-floatSensor tankSensor = {};
+static floatSensor reservoirSensor = {};
+static floatSensor tankSensor = {};
 
 //returns sensor state
 static bool sensorState(const floatSensor& sensor) {
@@ -25,7 +25,7 @@ void sensorBegin() {
 }
 
 //declare sensorsUpdate(reservoirSensor) & sensorsUpdate(tankSensor) inside the loop
-void sensorsUpdateFunction(floatSensor& sensor) {
+static void sensorsUpdateFunction(floatSensor& sensor) {
     const bool newRawActive = (digitalRead(sensor.pin) == HIGH);
 
     if (newRawActive != sensor.rawLevel) {                                  //update the current sensor raw value continuously and store the last value change time each time

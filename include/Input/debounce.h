@@ -18,4 +18,4 @@ bool buttonWasReleased(const button& currentButton);
 bool buttonIsPressed(const button& currentButton);
 
 //returns true if button was long pressed
-bool buttonLongPressed(button& currentButton);
+bool buttonLongPressed(const button& currentButton);

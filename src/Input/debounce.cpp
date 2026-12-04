@@ -14,11 +14,13 @@ void buttonBegin(button& currentButton, uint8_t pin) {
     currentButton.lastRawChangeTime = millis();
     currentButton.pressedStartTime = 0;
     currentButton.longPressReported = false;
+    currentButton.longPressTriggered = false;
 }
 
 //call this continuously inside loop(), checks the button fluctions continuously
 void buttonUpdate(button& currentButton) {
     currentButton.wasPressed = currentButton.isPressed;                                             //after every loop, the previous valur is updated
+    currentButton.longPressTriggered = false;                                                       //reset single-loop long press event
 
     bool new_RawButtonState = (digitalRead(currentButton.pin) == LOW);                              //detects the raw button state, and converts low(for pullup)--> high
     if (new_RawButtonState != currentButton.rawPressed) {                                           //if raw state mismatches the current button state, it updates the raw button value
@@ -35,6 +37,13 @@ void buttonUpdate(button& currentButton) {
             currentButton.longPressReported = false;                                                //if long press was detected in the previous loop, then no need to detect it again, so make it false
         }
         else currentButton.longPressReported = false;                                               //if button released before long press time, then make this variable false
+    }
+
+    if (currentButton.isPressed &&
+        !currentButton.longPressReported &&
+        (millis() - currentButton.pressedStartTime >= buttonLongPressTime)) {                       //evaluate long press once per hold inside update so reads stay idempotent per loop
+        currentButton.longPressReported = true;
+        currentButton.longPressTriggered = true;
     }
 }
 
@@ -66,19 +75,6 @@ bool buttonIsPressed(const button& currentButton) {
 }
 
 //returns true if button was long pressed
-bool buttonLongPressed(button& currentButton) {
-    if (currentButton.isPressed == false) {                                                         //if button is not yet pressed or releasd before the long press delay time returns false
-        return false;
-    }
-
-    if (currentButton.longPressReported == true) {                                                  //if already long press reported, make it false
-        return false;
-    }
-
-    if (millis() - currentButton.pressedStartTime >= buttonLongPressTime) {                         //if press time>= loaded long press time, change the reported value to true and also return true
-        currentButton.longPressReported = true;
-        return true;
-    }
-
-    return false;                                                                                   //if 5s not passed yet or any other case evey loop, return false continuously
+bool buttonLongPressed(const button& currentButton) {
+    return currentButton.longPressTriggered;                                                        //remains idempotent across all reads in the same loop
 }
